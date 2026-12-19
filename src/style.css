@@ -1,7 +1,7 @@
 :root {
   color-scheme: light;
   /* 글자색(--fg-*)은 모든 배경색(--bg*)에서 대비 4.5:1 이상이어야 한다. theme.test.ts가 검사한다. */
-  --bg: #d6e9ea;
+  --bg: #c0eaf3;
   --bg-hover: #ffffff;
   --fg-ink: #1f2a2e;
   --fg-muted: #3f5257;
@@ -13,10 +13,10 @@
 }
 /* 물의 온도: --bg(가장 차가움) 위에 따뜻한 색 층을 겹친다 */
 :root {
-  --bg-water-1: #d9ede0;
-  --bg-water-2: #e7ecd2;
-  --bg-water-3: #f3e6c6;
-  --bg-water-4: #f8dbb6;
+  --bg-water-1: #cbf5e2;
+  --bg-water-2: #e9f0c7;
+  --bg-water-3: #f7e3b4;
+  --bg-water-4: #ffd5b6;
 }
 .water {
   position: fixed;
