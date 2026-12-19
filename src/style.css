@@ -31,7 +31,14 @@ body {
   transform: translate(-50%, -50%);
 }
 h1 {
-  font-size: 2rem;
+  font-size: 1rem; /* 크기는 무대에서 scale로 키운다 */
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 button {
   min-height: 3rem;
@@ -45,6 +52,7 @@ button:disabled {
 .node button {
   min-height: 2.75rem;
   padding: 0.25rem 0.5rem;
+  touch-action: manipulation; /* 두 번 두드려 확대되는 것 방지 */
 }
 kbd {
   margin-right: 0.25rem;

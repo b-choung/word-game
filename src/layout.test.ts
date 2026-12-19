@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { neighborPosition, STAGE_HEIGHT } from './layout'
+import { exitPosition, moveVector, neighborPosition, STAGE_HEIGHT } from './layout'
 
 const all = Array.from({ length: 8 }, (_, i) => neighborPosition(i))
 // 가장 긴 단어(5글자)를 넣었을 때의 크기보다 여유 있게 잡은 값
@@ -21,4 +21,14 @@ test('375px 화면(내용 폭 343px)에서 겹치지도 벗어나지도 않는�
       assert.ok(Math.abs(a.x - b.x) >= (a.w + b.w) / 2 || Math.abs(a.y - b.y) >= (a.h + b.h) / 2)
     }
   })
+})
+
+test('사라지는 단어는 누른 방향의 반대로 밀려난다', () => {
+  const vector = moveVector(['a', 'b'], 'b') // 오른쪽 위
+  const to = exitPosition({ x: 0, y: 0 }, vector)
+  assert.ok(to.x < 0 && to.y > 0)
+})
+
+test('화면에 없던 단어로 바뀌면 밀려나지 않는다', () => {
+  assert.deepEqual(exitPosition({ x: 3, y: 4 }, moveVector(['a'], 'z')), { x: 3, y: 4 })
 })
