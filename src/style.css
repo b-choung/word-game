@@ -11,6 +11,19 @@
   color: var(--fg-ink);
   background: var(--bg);
 }
+/* 물의 온도: --bg(가장 차가움) 위에 따뜻한 색 층을 겹친다 */
+:root {
+  --bg-water-1: #d9ede0;
+  --bg-water-2: #e7ecd2;
+  --bg-water-3: #f3e6c6;
+  --bg-water-4: #f8dbb6;
+}
+.water {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
 .node,
 .word {
   font-family: var(--font-word);

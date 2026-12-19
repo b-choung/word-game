@@ -4,6 +4,8 @@ import { current, isWon, move, newGame, nextIndex, undo, type Game, type Neighbo
 import { arrivalTiming, LINGER_END, WORD_FADE } from './arrival'
 import Result from './Result'
 import Stage from './Stage'
+import { temperature } from './temperature'
+import Water from './Water'
 
 type Data = { neighbors: Neighbors; puzzles: Puzzle[] }
 
@@ -110,6 +112,7 @@ function Board({ neighbors, puzzles }: Data) {
 
   return (
     <>
+      <Water level={temperature(neighbors, word, game.puzzle.target)} />
       <p className="status">
         <span>
           도착 <strong className="word goal">{game.puzzle.target}</strong>
