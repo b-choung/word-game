@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { current, isWon, move, newGame, nextIndex, undo, type Game, type Neighbors, type Puzzle } from './game'
-import { arrivalTiming, LINGER_END } from './arrival'
+import { arrivalTiming, LINGER_END, WORD_FADE } from './arrival'
 import Result from './Result'
 import Stage from './Stage'
 
@@ -82,7 +82,8 @@ function Board({ neighbors, puzzles }: Data) {
       if (e.key === 'Enter' || e.key === ' ') e.preventDefault()
       finish()
     }
-    const timer = setTimeout(finish, arrivalTiming(game.trail.length).total * 1000)
+    // 움직임을 줄이면 짧은 페이드뿐이라, 입력을 붙잡는 시간도 그만큼만
+    const timer = setTimeout(finish, (reduced ? WORD_FADE : arrivalTiming(game.trail.length).total) * 1000)
     window.addEventListener('keydown', onKey)
     window.addEventListener('pointerdown', finish)
     return () => {
@@ -90,7 +91,7 @@ function Board({ neighbors, puzzles }: Data) {
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('pointerdown', finish)
     }
-  }, [won, revealed, game.trail.length])
+  }, [won, revealed, reduced, game.trail.length])
 
   // autoFocus는 긴 경로에서 화면을 아래로 끌고 가므로 스크롤 없이 포커스만 준다
   const nextButton = useRef<HTMLButtonElement>(null)
