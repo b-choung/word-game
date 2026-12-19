@@ -17,6 +17,7 @@ const CENTER_SCALE = 2
 
 type Props = {
   word: string
+  target: string
   neighbors: string[] // 도착하면 빈 배열
   from: number // 이동하거나 되돌린 두 단어를 잇는 이웃 자리. 새 문제면 -1
   back: boolean // 되돌리는 중
@@ -24,7 +25,7 @@ type Props = {
   ref: Ref<HTMLDivElement>
 }
 
-export default function Stage({ word, neighbors, from, back, onPick, ref }: Props) {
+export default function Stage({ word, target, neighbors, from, back, onPick, ref }: Props) {
   const vector = from < 0 ? CENTER : neighborPosition(from)
   const reduced = useReducedMotion() ?? false
   // 단어를 key로 써서, 다음 화면에도 있는 단어는 같은 요소가 새 자리로 옮겨 간다.
@@ -54,7 +55,7 @@ export default function Stage({ word, neighbors, from, back, onPick, ref }: Prop
               </motion.button>
             )}
           </AnimatePresence>
-          <h1>{word}</h1>
+          <h1 className={word === target ? 'goal' : undefined}>{word}</h1>
         </Node>
         {neighbors.map((neighbor, i) => {
           // 되돌리면 방금까지 가운데 있던 단어가 이 자리로 돌아온다. 테두리는 흐리게 나타난다.
@@ -68,7 +69,7 @@ export default function Stage({ word, neighbors, from, back, onPick, ref }: Prop
               {...motionProps}
             >
               {returning && (
-                <span className="underlay" aria-hidden>
+                <span className={neighbor === target ? 'underlay goal' : 'underlay'} aria-hidden>
                   <kbd>{i + 1}</kbd>
                   {neighbor}
                 </span>
@@ -77,6 +78,7 @@ export default function Stage({ word, neighbors, from, back, onPick, ref }: Prop
                 <motion.button
                   key="button"
                   data-slot={i}
+                  className={neighbor === target ? 'goal' : undefined}
                   initial={{ opacity: returning ? 0 : 1 }}
                   animate={{ opacity: 1 }}
                   transition={{ duration: FRAME_FADE, delay: returning ? SLIDE - FRAME_FADE : 0 }}

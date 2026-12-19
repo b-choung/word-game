@@ -14,6 +14,7 @@ export default function Result({ trail, shortest, moves, instant }: Props) {
   const reduced = useReducedMotion() ?? false
   const { step, shortestAt } = arrivalTiming(trail.length)
   const best = shortest.length - 1
+  const wordClass = (w: string) => (w === shortest[best] ? 'word goal' : 'word')
 
   // 자리는 처음부터 잡아 두고 opacity와 transform만 바꾼다
   const appear = (delay: number, x = 0) => ({
@@ -36,7 +37,7 @@ export default function Result({ trail, shortest, moves, instant }: Props) {
       <ol className="path">
         {trail.map((word, i) => (
           <motion.li key={i} {...appear(LINGER_END + i * step, -8)}>
-            {word}
+            <span className={wordClass(word)}>{word}</span>
           </motion.li>
         ))}
       </ol>
@@ -44,7 +45,9 @@ export default function Result({ trail, shortest, moves, instant }: Props) {
         <h2>최단 경로 ({best}번)</h2>
         <ol className="path">
           {shortest.map((word, i) => (
-            <li key={i}>{word}</li>
+            <li key={i}>
+              <span className={wordClass(word)}>{word}</span>
+            </li>
           ))}
         </ol>
       </motion.div>

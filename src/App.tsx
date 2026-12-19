@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { current, isWon, move, newGame, nextIndex, undo, type Game, type Neighbors, type Puzzle } from './game'
 import { arrivalTiming, LINGER_END, WORD_FADE } from './arrival'
@@ -112,7 +112,7 @@ function Board({ neighbors, puzzles }: Data) {
     <>
       <p className="status">
         <span>
-          도착 <strong>{game.puzzle.target}</strong>
+          도착 <strong className="word goal">{game.puzzle.target}</strong>
         </span>
         <span>
           이동 <strong>{game.moves}</strong>
@@ -132,6 +132,7 @@ function Board({ neighbors, puzzles }: Data) {
             <Stage
               ref={stage}
               word={word}
+              target={game.puzzle.target}
               neighbors={won ? [] : neighbors[word]}
               from={round.from}
               back={round.back}
@@ -143,7 +144,17 @@ function Board({ neighbors, puzzles }: Data) {
           <Result trail={game.trail} shortest={game.puzzle.path} moves={game.moves} instant={revealed} />
         )}
       </div>
-      {!won && <p className="trail">지나온 경로: {game.trail.join(' → ')}</p>}
+      {!won && (
+        <p className="trail">
+          지나온 경로:{' '}
+          {game.trail.map((w, i) => (
+            <Fragment key={i}>
+              {i > 0 && ' → '}
+              <span className="word">{w}</span>
+            </Fragment>
+          ))}
+        </p>
+      )}
 
       <div className="actions">
         {!won && (
