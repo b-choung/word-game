@@ -49,27 +49,33 @@ export function shortestPaths(graph: Record<string, string[]>, start: string): M
   return paths
 }
 
-/** 출발/도착은 candidates에서만, 한 단어는 한 문제에만 쓴다. */
+/**
+ * 거리별 개수(quota)만큼 문제를 고른다. 짧은 거리부터 채우므로 결과는 쉬운 순서다.
+ * 출발/도착은 candidates에서만, 한 단어는 한 문제에만 쓴다.
+ */
 export function pickPuzzles(
   graph: Record<string, string[]>,
   candidates: string[],
-  count: number,
+  quota: Record<number, number>,
   random: () => number,
 ): Puzzle[] {
   const used = new Set<string>()
   const puzzles: Puzzle[] = []
-  for (const start of shuffle(candidates, random)) {
-    if (puzzles.length === count) break
-    if (used.has(start)) continue
-    const paths = shortestPaths(graph, start)
-    const targets = candidates.filter((w) => {
-      const length = (paths.get(w)?.length ?? 0) - 1
-      return !used.has(w) && length >= 4 && length <= 6
-    })
-    if (!targets.length) continue
-    const target = targets[Math.floor(random() * targets.length)]
-    used.add(start).add(target)
-    puzzles.push({ start, target, path: paths.get(target)! })
+  const starts = shuffle(candidates, random)
+  // 숫자 키는 항상 오름차순으로 순회된다
+  for (const [distance, count] of Object.entries(quota)) {
+    let found = 0
+    for (const start of starts) {
+      if (found === count) break
+      if (used.has(start)) continue
+      const paths = shortestPaths(graph, start)
+      const targets = candidates.filter((w) => !used.has(w) && paths.get(w)?.length === Number(distance) + 1)
+      if (!targets.length) continue
+      const target = targets[Math.floor(random() * targets.length)]
+      used.add(start).add(target)
+      puzzles.push({ start, target, path: paths.get(target)! })
+      found++
+    }
   }
   return puzzles
 }

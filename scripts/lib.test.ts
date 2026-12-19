@@ -7,14 +7,13 @@ test('parseWords: 명사만, 번호 제거, 가장 쉬운 등급', () => {
   assert.deepEqual(parseWords(text), [{ word: '가구', grade: 'B' }])
 })
 
-test('pickPuzzles: 방향을 따르는 최단 경로, 거리 4~6, 단어 재사용 없음', () => {
-  const chain = 'abcdefghij'.split('')
+test('pickPuzzles: 거리별 개수, 쉬운 순서, 방향을 따르는 최단 경로, 단어 재사용 없음', () => {
+  const chain = Array.from({ length: 40 }, (_, i) => `w${i}`)
   const graph = Object.fromEntries(chain.map((w, i) => [w, chain.slice(i + 1, i + 2)]))
-  const puzzles = pickPuzzles(graph, chain, 50, rng(1))
-  assert.ok(puzzles.length > 0)
+  const puzzles = pickPuzzles(graph, chain, { 6: 1, 4: 3 }, rng(1))
+  assert.deepEqual(puzzles.map((p) => p.path.length - 1), [4, 4, 4, 6])
   for (const p of puzzles) {
-    assert.ok(p.path.length >= 5 && p.path.length <= 7)
-    assert.ok(chain.indexOf(p.start) < chain.indexOf(p.target))
+    assert.equal(chain.indexOf(p.target) - chain.indexOf(p.start), p.path.length - 1)
   }
   const ends = puzzles.flatMap((p) => [p.start, p.target])
   assert.equal(new Set(ends).size, ends.length)

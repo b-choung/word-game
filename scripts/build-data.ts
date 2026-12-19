@@ -8,7 +8,7 @@ const MODEL = 'Xenova/paraphrase-multilingual-mpnet-base-v2'
 const DTYPE = 'fp32'
 const PREFIX = '' // e5 계열만 'query: '가 필요하다
 const K = 8
-const PUZZLES = 50
+const QUOTA = { 4: 20, 5: 20, 6: 10 } // 최단 거리: 문제 수
 const SEED = 1
 
 function decode(path: string): string {
@@ -110,11 +110,14 @@ for (const name of ['A', 'B'] as const) {
 }
 const chosen = results.B.unreachable < results.A.unreachable ? 'B' : 'A'
 const neighbors = graphs[chosen]
-const puzzles = pickPuzzles(neighbors, easy, PUZZLES, rng(SEED))
-const lengths = Object.groupBy(puzzles, (p) => p.path.length - 1)
-console.log(`${chosen} 선택. 문제 거리 분포`, Object.fromEntries(Object.entries(lengths).map(([d, l]) => [d, l!.length])))
+const puzzles = pickPuzzles(neighbors, easy, QUOTA, rng(SEED))
+const counts = Object.entries(QUOTA).map(([distance, need]) => {
+  const got = puzzles.filter((p) => p.path.length - 1 === Number(distance)).length
+  return { distance, need, got }
+})
+console.log(`${chosen} 선택. 문제 ${counts.map((c) => `거리 ${c.distance}: ${c.got}/${c.need}`).join(', ')}`)
 
-if (puzzles.length < PUZZLES) throw new Error(`문제가 ${puzzles.length}개뿐입니다 (필요: ${PUZZLES})`)
+if (counts.some((c) => c.got < c.need)) throw new Error('문제가 모자랍니다')
 writeFileSync('public/neighbors.json', JSON.stringify(neighbors))
 writeFileSync('public/puzzles.json', JSON.stringify(puzzles))
 console.log(`문제 ${puzzles.length}개 저장`)
