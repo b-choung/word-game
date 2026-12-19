@@ -2,6 +2,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { current, isWon, move, newGame, nextIndex, undo, type Game, type Neighbors, type Puzzle } from './game'
 import { arrivalTiming, LINGER_END, WORD_FADE } from './arrival'
+import { NAME } from './config'
 import Result from './Result'
 import Stage from './Stage'
 import { temperature } from './temperature'
@@ -28,6 +29,7 @@ export default function App() {
   return (
     <>
       <main>
+        {NAME && <p className="word">{NAME}</p>}
         {data ? <Board {...data} /> : <p>{failed ? '데이터를 불러오지 못했습니다. 새로고침해 주세요.' : '불러오는 중…'}</p>}
       </main>
       <footer>출처: 국립국어원 "한국어 학습용 어휘 목록"(공공누리 제1유형)</footer>
