@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { current, isWon, move, newGame, nextIndex, undo, type Game, type Neighbors, type Puzzle } from './game'
+import { neighborPosition, STAGE_HEIGHT } from './layout'
 
 type Data = { neighbors: Neighbors; puzzles: Puzzle[] }
 
@@ -60,7 +61,25 @@ function Board({ neighbors, puzzles }: Data) {
           이동 <strong>{game.moves}</strong>
         </span>
       </p>
-      <h1 aria-live="polite">{word}</h1>
+      <div className="stage" style={{ height: STAGE_HEIGHT }}>
+        <div className="node">
+          <h1 aria-live="polite">{word}</h1>
+        </div>
+        {!won &&
+          neighbors[word].map((neighbor, i) => (
+            // key를 자리 번호로 두어, 이동한 뒤에도 키보드 포커스가 남게 한다
+            <div
+              key={i}
+              className="node"
+              style={{ transform: `translate(${neighborPosition(i).x}px, ${neighborPosition(i).y}px)` }}
+            >
+              <button onClick={() => update((g) => move(g, neighbor, neighbors))}>
+                <kbd>{i + 1}</kbd>
+                {neighbor}
+              </button>
+            </div>
+          ))}
+      </div>
 
       {won ? (
         <section className="result">
@@ -71,20 +90,7 @@ function Board({ neighbors, puzzles }: Data) {
           </div>
         </section>
       ) : (
-        <>
-          <ol className="neighbors">
-            {neighbors[word].map((neighbor, i) => (
-              // key를 자리 번호로 두어, 이동한 뒤에도 키보드 포커스가 남게 한다
-              <li key={i}>
-                <button onClick={() => update((g) => move(g, neighbor, neighbors))}>
-                  <kbd>{i + 1}</kbd>
-                  {neighbor}
-                </button>
-              </li>
-            ))}
-          </ol>
-          <p className="trail">지나온 경로: {game.trail.join(' → ')}</p>
-        </>
+        <p className="trail">지나온 경로: {game.trail.join(' → ')}</p>
       )}
 
       <div className="actions">

@@ -3,6 +3,7 @@
   font-family: system-ui, sans-serif;
 }
 body {
+  overflow-x: clip;
   max-width: 32rem;
   margin: 0 auto;
   padding: 1rem;
@@ -12,16 +13,25 @@ body {
 .status {
   display: flex;
   justify-content: space-between;
+  margin: 0;
+}
+/* 무대의 가운데가 원점이고, 각 단어는 거기서 transform으로만 옮긴다 */
+.stage {
+  position: relative;
+}
+.node {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+.node > * {
+  position: absolute;
+  width: max-content;
+  margin: 0;
+  transform: translate(-50%, -50%);
 }
 h1 {
-  font-size: 2.5rem;
-}
-.neighbors {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-  padding: 0;
-  list-style: none;
+  font-size: 2rem;
 }
 button {
   min-height: 3rem;
@@ -32,11 +42,12 @@ button {
 button:disabled {
   cursor: default;
 }
-.neighbors button {
-  width: 100%;
+.node button {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.5rem;
 }
 kbd {
-  margin-right: 0.5rem;
+  margin-right: 0.25rem;
   opacity: 0.6;
   font-size: 0.8em;
 }
