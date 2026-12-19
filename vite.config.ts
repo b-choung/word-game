@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
-import { SHARE_TITLE } from './src/config'
+import { SHARE_TITLE } from './src/config.ts'
 
 // 미리보기를 만드는 크롤러는 JS를 실행하지 않으므로 제목을 HTML에 직접 넣는다
 const titles: Plugin = {
