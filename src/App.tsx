@@ -1,5 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import { current, isWon, move, newGame, nextIndex, undo, type Game, type Neighbors, type Puzzle } from './game'
+import { arrivalTiming, LINGER_END } from './arrival'
+import Result from './Result'
 import Stage from './Stage'
 
 type Data = { neighbors: Neighbors; puzzles: Puzzle[] }
@@ -32,6 +35,7 @@ export default function App() {
 
 function Board({ neighbors, puzzles }: Data) {
   const [round, setRound] = useState(() => ({ index: 0, game: newGame(puzzles[0]), from: -1, back: false }))
+  const reduced = useReducedMotion()
   const { game } = round
   const word = current(game)
   const won = isWon(game)
@@ -64,8 +68,35 @@ function Board({ neighbors, puzzles }: Data) {
 
   const next = () => {
     const index = nextIndex(puzzles.length, round.index)
+    setRevealed(false)
     setRound({ index, game: newGame(puzzles[index]), from: -1, back: false })
   }
+
+  // 도착 연출: 누르거나 키를 치면 바로 끝까지 보여준다
+  const [revealed, setRevealed] = useState(false)
+  useEffect(() => {
+    if (!won || revealed) return
+    const finish = () => setRevealed(true)
+    function onKey(e: KeyboardEvent) {
+      // 결과를 보기도 전에 Enter/Space가 '새 문제'를 누르지 않게 첫 입력은 연출을 끝내는 데만 쓴다
+      if (e.key === 'Enter' || e.key === ' ') e.preventDefault()
+      finish()
+    }
+    const timer = setTimeout(finish, arrivalTiming(game.trail.length).total * 1000)
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('pointerdown', finish)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('pointerdown', finish)
+    }
+  }, [won, revealed, game.trail.length])
+
+  // autoFocus는 긴 경로에서 화면을 아래로 끌고 가므로 스크롤 없이 포커스만 준다
+  const nextButton = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (won) nextButton.current?.focus({ preventScroll: true })
+  }, [won])
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -89,26 +120,29 @@ function Board({ neighbors, puzzles }: Data) {
       <p className="sr-only" aria-live="polite">
         {word}
       </p>
-      <Stage
-        ref={stage}
-        word={word}
-        neighbors={won ? [] : neighbors[word]}
-        from={round.from}
-        back={round.back}
-        onPick={(to) => pick(() => to)}
-      />
-
-      {won ? (
-        <section className="result">
-          <p role="status">도착! {game.moves}번 이동했습니다.</p>
-          <div className="paths">
-            <Path title="내 경로" moves={game.moves} words={game.trail} />
-            <Path title="최단 경로" moves={game.puzzle.path.length - 1} words={game.puzzle.path} />
-          </div>
-        </section>
-      ) : (
-        <p className="trail">지나온 경로: {game.trail.join(' → ')}</p>
-      )}
+      {/* 무대와 결과를 같은 자리에 겹친다. 도착하면 무대가 흐려지고 결과가 나타난다. */}
+      <div className="board">
+        <div className={won && revealed ? 'gone' : undefined}>
+          <motion.div
+            initial={false}
+            animate={{ opacity: won ? 0 : 1 }}
+            transition={won ? { duration: 0.15, delay: reduced ? 0 : LINGER_END - 0.15 } : { duration: 0 }}
+          >
+            <Stage
+              ref={stage}
+              word={word}
+              neighbors={won ? [] : neighbors[word]}
+              from={round.from}
+              back={round.back}
+              onPick={(to) => pick(() => to)}
+            />
+          </motion.div>
+        </div>
+        {won && (
+          <Result trail={game.trail} shortest={game.puzzle.path} moves={game.moves} instant={revealed} />
+        )}
+      </div>
+      {!won && <p className="trail">지나온 경로: {game.trail.join(' → ')}</p>}
 
       <div className="actions">
         {!won && (
@@ -116,25 +150,10 @@ function Board({ neighbors, puzzles }: Data) {
             되돌리기
           </button>
         )}
-        <button onClick={next} autoFocus={won} key={won ? 'won' : 'playing'}>
+        <button ref={nextButton} onClick={next} onKeyDown={(e) => e.repeat && e.preventDefault()}>
           새 문제
         </button>
       </div>
     </>
-  )
-}
-
-function Path({ title, moves, words }: { title: string; moves: number; words: string[] }) {
-  return (
-    <div>
-      <h2>
-        {title} ({moves}번)
-      </h2>
-      <ol>
-        {words.map((w, i) => (
-          <li key={i}>{w}</li>
-        ))}
-      </ol>
-    </div>
   )
 }

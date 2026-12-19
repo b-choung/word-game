@@ -68,13 +68,38 @@ kbd {
   opacity: 0.6;
   font-size: 0.8em;
 }
-.paths {
+.board {
   display: grid;
-  grid-template-columns: 1fr 1fr;
 }
-.paths ol {
+.board > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.gone {
+  visibility: hidden;
+}
+.result {
+  align-self: center;
+  z-index: 1;
+}
+.result h2 {
+  font-size: 1rem;
+  margin-bottom: 0.25rem;
+}
+/* 긴 경로도 좁은 화면에서 줄바꿈하며 이어진다 */
+.path {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0;
+  margin: 0;
   padding: 0;
   list-style: none;
+}
+.path li + li::before {
+  content: '→';
+  margin: 0 0.35rem;
+  opacity: 0.6;
 }
 .actions {
   display: flex;
