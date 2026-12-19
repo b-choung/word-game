@@ -1,0 +1,20 @@
+/* scripts/build-fonts.ts가 만든 서브셋. 라이선스는 public/fonts/ (SIL OFL 1.1) */
+@font-face {
+  font-family: 'Gowun Batang';
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/GowunBatang-Regular.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Gowun Batang';
+  font-weight: 700;
+  font-display: swap;
+  src: url(./fonts/GowunBatang-Bold.woff2) format('woff2');
+}
+/* Pretendard의 서브셋. 예약 글꼴 이름을 쓸 수 없어 이름을 바꿨다. */
+@font-face {
+  font-family: 'Subsetsans';
+  font-weight: 45 920;
+  font-display: swap;
+  src: url(./fonts/Subsetsans.woff2) format('woff2');
+}

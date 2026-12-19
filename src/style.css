@@ -7,7 +7,7 @@
   --fg-muted: #3f5257;
   --fg-coral: #a83e2b; /* 도착 단어에만 */
   --font-word: 'Gowun Batang', serif;
-  font-family: 'Pretendard Variable', system-ui, sans-serif;
+  font-family: 'Subsetsans', system-ui, sans-serif;
   color: var(--fg-ink);
   background: var(--bg);
 }
@@ -132,7 +132,7 @@ button:focus-visible {
 }
 kbd {
   margin-right: 0.25rem;
-  font-family: 'Pretendard Variable', system-ui, sans-serif;
+  font-family: 'Subsetsans', system-ui, sans-serif;
   color: var(--fg-muted);
   font-size: 0.8em;
 }
@@ -167,7 +167,7 @@ kbd {
 .path li + li::before {
   content: '→';
   margin: 0 0.35rem;
-  font-family: 'Pretendard Variable', system-ui, sans-serif;
+  font-family: 'Subsetsans', system-ui, sans-serif;
   color: var(--fg-muted);
 }
 .actions {
