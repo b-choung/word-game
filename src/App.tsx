@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import { current, isWon, move, newGame, nextIndex, undo, type Game, type Neighbors, type Puzzle } from './game'
 import { arrivalTiming, LINGER_END, WORD_FADE } from './arrival'
 import { NAME } from './config'
+import { dismissHint, hintNeeded } from './hint'
 import Result from './Result'
 import Stage from './Stage'
 import { temperature } from './temperature'
@@ -43,6 +44,15 @@ function Board({ neighbors, puzzles }: Data) {
   const { game } = round
   const word = current(game)
   const won = isWon(game)
+
+  // 첫 방문 안내. 사라진 뒤에도 자리를 남겨 무대가 움직이지 않게 한다
+  const [firstVisit] = useState(() => hintNeeded())
+  const [moved, setMoved] = useState(false)
+  useEffect(() => {
+    if (game.moves === 0) return
+    setMoved(true)
+    dismissHint()
+  }, [game.moves])
 
   const update = (change: (game: Game) => Game) =>
     setRound((r) => {
@@ -123,6 +133,7 @@ function Board({ neighbors, puzzles }: Data) {
           이동 <strong>{game.moves}</strong>
         </span>
       </p>
+      {firstVisit && <p className={moved ? 'hint done' : 'hint'}>가까운 말을 밟고 건너가세요</p>}
       <p className="sr-only" aria-live="polite">
         {word}
       </p>

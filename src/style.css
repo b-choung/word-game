@@ -44,6 +44,17 @@ body {
   justify-content: space-between;
   margin: 0;
 }
+.hint {
+  margin: 0.75rem 0 0;
+  color: var(--fg-muted);
+  transition:
+    opacity 0.15s,
+    visibility 0.15s;
+}
+.hint.done {
+  visibility: hidden;
+  opacity: 0;
+}
 /* 무대의 가운데가 원점이고, 각 단어는 거기서 transform으로만 옮긴다 */
 .stage {
   position: relative;
