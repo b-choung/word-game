@@ -20,12 +20,6 @@ export function neighborPosition(index: number) {
 
 export type Point = { x: number; y: number }
 
-/** 이동 방향: 누른 단어가 있던 자리. 화면에 없던 단어로 바뀌면 방향이 없다. */
-export function moveVector(neighbors: string[], word: string): Point {
-  const index = neighbors.indexOf(word)
-  return index < 0 ? { x: 0, y: 0 } : neighborPosition(index)
-}
-
 /** 사라지는 단어는 이동 반대 방향으로 밀려난다. */
 export const exitPosition = (from: Point, vector: Point): Point => ({
   x: from.x - vector.x * 0.6,

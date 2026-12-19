@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { current, isWon, move, newGame, nextIndex, undo, type Game, type Neighbors, type Puzzle } from './game'
-import { moveVector } from './layout'
 import Stage from './Stage'
 
 type Data = { neighbors: Neighbors; puzzles: Puzzle[] }
@@ -32,7 +31,7 @@ export default function App() {
 }
 
 function Board({ neighbors, puzzles }: Data) {
-  const [round, setRound] = useState(() => ({ index: 0, game: newGame(puzzles[0]), vector: { x: 0, y: 0 } }))
+  const [round, setRound] = useState(() => ({ index: 0, game: newGame(puzzles[0]), from: -1 }))
   const { game } = round
   const word = current(game)
   const won = isWon(game)
@@ -42,8 +41,8 @@ function Board({ neighbors, puzzles }: Data) {
       const changed = change(r.game)
       if (changed === r.game) return r
       // 앞으로 이동할 때만 방향이 있다. 되돌리기는 제자리에서 바뀐다.
-      const to = changed.moves > r.game.moves ? current(changed) : ''
-      return { ...r, game: changed, vector: moveVector(neighbors[current(r.game)], to) }
+      const forward = changed.moves > r.game.moves
+      return { ...r, game: changed, from: forward ? neighbors[current(r.game)].indexOf(current(changed)) : -1 }
     })
 
   // 이동하면 누른 버튼이 사라지므로, 같은 자리의 새 버튼으로 키보드 포커스를 옮긴다
@@ -64,7 +63,7 @@ function Board({ neighbors, puzzles }: Data) {
 
   const next = () => {
     const index = nextIndex(puzzles.length, round.index)
-    setRound({ index, game: newGame(puzzles[index]), vector: { x: 0, y: 0 } })
+    setRound({ index, game: newGame(puzzles[index]), from: -1 })
   }
 
   useEffect(() => {
@@ -93,7 +92,7 @@ function Board({ neighbors, puzzles }: Data) {
         ref={stage}
         word={word}
         neighbors={won ? [] : neighbors[word]}
-        vector={round.vector}
+        from={round.from}
         onPick={(to) => pick(() => to)}
       />
 

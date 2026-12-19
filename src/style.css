@@ -49,6 +49,9 @@ button {
 button:disabled {
   cursor: default;
 }
+.frame span {
+  visibility: hidden;
+}
 .node button {
   min-height: 2.75rem;
   padding: 0.25rem 0.5rem;

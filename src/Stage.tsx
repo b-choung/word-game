@@ -10,6 +10,7 @@ const ENTER = 0.32
 const ENTER_DELAY = 0.06
 const STAGGER = 0.02
 const FADE = 0.15 // prefers-reduced-motion
+const FRAME_FADE = 0.15 // 누른 단어의 테두리
 
 const CENTER = { x: 0, y: 0 }
 const CENTER_SCALE = 2
@@ -17,12 +18,13 @@ const CENTER_SCALE = 2
 type Props = {
   word: string
   neighbors: string[] // 도착하면 빈 배열
-  vector: Point
+  from: number // 누르기 전 이웃 자리. 앞으로 이동한 게 아니면 -1
   onPick: (word: string) => void
   ref: Ref<HTMLDivElement>
 }
 
-export default function Stage({ word, neighbors, vector, onPick, ref }: Props) {
+export default function Stage({ word, neighbors, from, onPick, ref }: Props) {
+  const vector = from < 0 ? CENTER : neighborPosition(from)
   const reduced = useReducedMotion() ?? false
   // 단어를 key로 써서, 다음 화면에도 있는 단어는 같은 요소가 새 자리로 옮겨 간다.
   // 움직임을 줄인 경우에는 key를 화면마다 바꿔 제자리에서 페이드만 한다.
@@ -32,6 +34,24 @@ export default function Stage({ word, neighbors, vector, onPick, ref }: Props) {
     <div className="stage" style={{ height: STAGE_HEIGHT }} ref={ref}>
       <AnimatePresence initial={false} custom={vector}>
         <Node key={key(word)} position={CENTER} scale={CENTER_SCALE} delay={0} reduced={reduced}>
+          {/* 누른 버튼의 테두리와 번호만 남겨 흐리게 지운다. 글자는 h1이 보여준다. */}
+          {/* 바깥 AnimatePresence의 initial={false}를 물려받지 않도록 따로 감싼다 */}
+          <AnimatePresence>
+            {!reduced && from >= 0 && (
+              <motion.button
+                key="frame"
+                className="frame"
+                inert
+                aria-hidden
+                initial={{ opacity: 1 }}
+                animate={{ opacity: 0 }}
+                transition={{ duration: FRAME_FADE }}
+              >
+                <kbd>{from + 1}</kbd>
+                <span>{word}</span>
+              </motion.button>
+            )}
+          </AnimatePresence>
           <h1>{word}</h1>
         </Node>
         {neighbors.map((neighbor, i) => (
