@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { current, isWon, move, newGame, pickIndex, undo, type Game, type Neighbors, type Puzzle } from './game'
+import { current, isWon, move, newGame, nextIndex, undo, type Game, type Neighbors, type Puzzle } from './game'
 
 type Data = { neighbors: Neighbors; puzzles: Puzzle[] }
 
@@ -30,17 +30,14 @@ export default function App() {
 }
 
 function Board({ neighbors, puzzles }: Data) {
-  const [round, setRound] = useState(() => {
-    const index = pickIndex(puzzles.length, null)
-    return { index, game: newGame(puzzles[index]) }
-  })
+  const [round, setRound] = useState(() => ({ index: 0, game: newGame(puzzles[0]) }))
   const { game } = round
   const word = current(game)
   const won = isWon(game)
 
   const update = (change: (game: Game) => Game) => setRound((r) => ({ ...r, game: change(r.game) }))
   const next = () => {
-    const index = pickIndex(puzzles.length, round.index)
+    const index = nextIndex(puzzles.length, round.index)
     setRound({ index, game: newGame(puzzles[index]) })
   }
 

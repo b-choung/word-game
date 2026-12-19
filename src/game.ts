@@ -21,9 +21,5 @@ export function undo(game: Game): Game {
   return { ...game, trail: game.trail.slice(0, -1) }
 }
 
-/** previous가 아닌 문제를 고른다. */
-export function pickIndex(count: number, previous: number | null, random = Math.random): number {
-  if (previous === null || count < 2) return Math.floor(random() * count)
-  const i = Math.floor(random() * (count - 1))
-  return i < previous ? i : i + 1
-}
+/** 문제는 쉬운 순서로 저장돼 있어 차례대로 낸다. 마지막 다음은 처음. */
+export const nextIndex = (count: number, index: number) => (index + 1) % count

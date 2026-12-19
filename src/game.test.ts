@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { current, isWon, move, newGame, pickIndex, undo } from './game'
+import { current, isWon, move, newGame, nextIndex, undo } from './game'
 
 const neighbors = { a: ['b'], b: ['c', 'a'], c: ['a'] }
 const start = newGame({ start: 'a', target: 'c', path: ['a', 'b', 'c'] })
@@ -26,6 +26,7 @@ test('도착한 뒤에는 이동도 되돌리기도 안 된다', () => {
   assert.equal(undo(won), won)
 })
 
-test('새 문제는 직전 문제와 다르다', () => {
-  for (const r of [0, 0.5, 0.999]) assert.notEqual(pickIndex(3, 1, () => r), 1)
+test('새 문제는 저장된 순서대로, 마지막 다음은 처음', () => {
+  assert.equal(nextIndex(3, 0), 1)
+  assert.equal(nextIndex(3, 2), 0)
 })
