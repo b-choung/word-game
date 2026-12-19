@@ -25,3 +25,13 @@ export const exitPosition = (from: Point, vector: Point): Point => ({
   x: from.x - vector.x * 0.6,
   y: from.y - vector.y * 0.6,
 })
+
+const CENTER = { x: 0, y: 0 }
+
+/** 새로 나타나는 단어의 출발점. 되돌릴 때는 밀려났던 쪽에서 돌아온다. */
+export const enterPosition = (back: boolean, to: Point, vector: Point): Point =>
+  back ? exitPosition(to, vector) : CENTER
+
+/** 사라지는 단어의 도착점. 되돌릴 때는 퍼져 나왔던 가운데로 모인다. */
+export const leavePosition = (back: boolean, from: Point, vector: Point): Point =>
+  back ? CENTER : exitPosition(from, vector)

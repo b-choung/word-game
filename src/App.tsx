@@ -31,7 +31,7 @@ export default function App() {
 }
 
 function Board({ neighbors, puzzles }: Data) {
-  const [round, setRound] = useState(() => ({ index: 0, game: newGame(puzzles[0]), from: -1 }))
+  const [round, setRound] = useState(() => ({ index: 0, game: newGame(puzzles[0]), from: -1, back: false }))
   const { game } = round
   const word = current(game)
   const won = isWon(game)
@@ -40,9 +40,10 @@ function Board({ neighbors, puzzles }: Data) {
     setRound((r) => {
       const changed = change(r.game)
       if (changed === r.game) return r
-      // 앞으로 이동할 때만 방향이 있다. 되돌리기는 제자리에서 바뀐다.
-      const forward = changed.moves > r.game.moves
-      return { ...r, game: changed, from: forward ? neighbors[current(r.game)].indexOf(current(changed)) : -1 }
+      // from: 두 화면 중 앞선 화면에서, 다음 단어가 있던 이웃 자리
+      const back = changed.moves === r.game.moves
+      const [earlier, later] = back ? [changed, r.game] : [r.game, changed]
+      return { ...r, game: changed, back, from: neighbors[current(earlier)].indexOf(current(later)) }
     })
 
   // 이동하면 누른 버튼이 사라지므로, 같은 자리의 새 버튼으로 키보드 포커스를 옮긴다
@@ -63,7 +64,7 @@ function Board({ neighbors, puzzles }: Data) {
 
   const next = () => {
     const index = nextIndex(puzzles.length, round.index)
-    setRound({ index, game: newGame(puzzles[index]), from: -1 })
+    setRound({ index, game: newGame(puzzles[index]), from: -1, back: false })
   }
 
   useEffect(() => {
@@ -93,6 +94,7 @@ function Board({ neighbors, puzzles }: Data) {
         word={word}
         neighbors={won ? [] : neighbors[word]}
         from={round.from}
+        back={round.back}
         onPick={(to) => pick(() => to)}
       />
 

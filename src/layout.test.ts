@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { exitPosition, neighborPosition, STAGE_HEIGHT } from './layout'
+import { enterPosition, exitPosition, leavePosition, neighborPosition, STAGE_HEIGHT } from './layout'
 
 const all = Array.from({ length: 8 }, (_, i) => neighborPosition(i))
 // 가장 긴 단어(5글자)를 넣었을 때의 크기보다 여유 있게 잡은 값
@@ -26,4 +26,11 @@ test('375px 화면(내용 폭 343px)에서 겹치지도 벗어나지도 않는�
 test('사라지는 단어는 누른 방향의 반대로 밀려난다', () => {
   const to = exitPosition({ x: 0, y: 0 }, neighborPosition(1)) // 오른쪽 위를 눌렀을 때
   assert.ok(to.x < 0 && to.y > 0)
+})
+
+test('되돌리기는 이동을 거꾸로 돌린 것이다', () => {
+  const at = neighborPosition(5)
+  const vector = neighborPosition(1)
+  assert.deepEqual(enterPosition(true, at, vector), leavePosition(false, at, vector))
+  assert.deepEqual(leavePosition(true, at, vector), enterPosition(false, at, vector))
 })

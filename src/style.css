@@ -49,8 +49,14 @@ button {
 button:disabled {
   cursor: default;
 }
-.frame span {
+.frame span,
+.underlay kbd {
   visibility: hidden;
+}
+/* underlay는 버튼이 흐리게 나타나는 동안 같은 자리에 글자만 보여준다 */
+.underlay {
+  border: 2px solid transparent;
+  padding: 0.25rem 0.5rem;
 }
 .node button {
   min-height: 2.75rem;
